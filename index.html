@@ -67,20 +67,20 @@
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
 
-  /* Input rows */
+  /* Input rows - grid layout เพื่อให้ตรงกัน */
   .input-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 160px 110px auto;
     align-items: center;
     gap: 8px;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.75rem;
   }
   .input-row label {
     font-size: 13px;
     color: #666;
-    min-width: 170px;
   }
   .input-row input[type=number] {
-    width: 130px;
+    width: 110px;
     padding: 6px 10px;
     font-size: 13px;
     font-family: 'Sarabun', sans-serif;
@@ -93,14 +93,13 @@
     transition: border-color 0.15s;
   }
   .input-row input[type=number]:focus { border-color: #1D9E75; }
-  .input-row .unit { font-size: 13px; color: #888; }
+  .input-row .unit { font-size: 13px; color: #888; white-space: nowrap; }
 
   .note {
     font-size: 11px;
     color: #aaa;
-    margin-top: -0.5rem;
+    margin-top: -0.4rem;
     margin-bottom: 0.75rem;
-    padding-left: 178px;
   }
 
   .hourly-box {
@@ -113,19 +112,34 @@
   }
   .hourly-box span { color: #333; font-weight: 500; }
 
-  /* Sliders */
+  /* Sliders - grid layout เพื่อให้ตรงกัน */
   .row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 140px 1fr 58px;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 0.85rem;
+    gap: 10px;
+    margin-bottom: 0.75rem;
   }
-  .row label { font-size: 13px; color: #666; min-width: 170px; }
+  .row label { font-size: 13px; color: #666; }
   .row input[type=range] {
-    flex: 1;
+    width: 100%;
     accent-color: #1D9E75;
   }
-  .row .val { font-size: 13px; font-weight: 500; min-width: 70px; text-align: right; color: #111; }
+  .row .val { font-size: 13px; font-weight: 500; text-align: right; color: #111; white-space: nowrap; }
+
+  @media (max-width: 420px) {
+    body { padding: 1rem 0.75rem; }
+    h1 { font-size: 18px; }
+    .row { grid-template-columns: 110px 1fr 52px; gap: 6px; }
+    .row label { font-size: 12px; }
+    .row .val { font-size: 12px; }
+    .input-row { grid-template-columns: 130px 90px auto; }
+    .input-row label { font-size: 12px; }
+    .stat .num { font-size: 14px; }
+    .stat .lbl { font-size: 10px; }
+    .total-card .num { font-size: 20px; }
+    table.breakdown { font-size: 12px; }
+  }
 
   /* Stat cards */
   .stat-grid {
@@ -268,7 +282,7 @@
     </div>
     <div class="row">
       <label>จำนวนวันที่ทำ/เดือน</label>
-      <input type="range" id="rd" min="0" max="5" step="1" value="0">
+      <input type="range" id="rd" min="0" max="6" step="1" value="0">
       <span class="val" id="rd-out">0 วัน</span>
     </div>
     <div class="row">
@@ -321,6 +335,63 @@
       · <b>วันธรรมดา OT</b> ม.61 = 1.5× อัตรารายชั่วโมง<br>
       · <b>วันหยุด</b> ม.62 = ค่าแรง 2× + OT 3× ต่อชั่วโมง<br>
       · อัตรารายชั่วโมง = ค่าแรงรายวัน ÷ 8
+    </div>
+  </div>
+
+  <!-- ภาษี -->
+  <div class="section">
+    <div class="section-title">ประเมินภาษีรายปี 📊</div>
+
+    <div class="input-row">
+      <label>ค่าลดหย่อนส่วนตัว</label>
+      <input type="number" id="deduct-personal" min="0" value="60000" oninput="calcTax()">
+      <span class="unit">บาท</span>
+    </div>
+    <div class="input-row">
+      <label>ประกันสังคม/ปี</label>
+      <input type="number" id="deduct-sso" min="0" value="9000" oninput="calcTax()">
+      <span class="unit">บาท</span>
+    </div>
+    <div class="input-row">
+      <label>ลดหย่อนอื่น ๆ</label>
+      <input type="number" id="deduct-other" min="0" value="0" oninput="calcTax()">
+      <span class="unit">บาท</span>
+    </div>
+
+    <div style="height:1px;background:#f0efeb;margin:0.75rem 0;"></div>
+
+    <table class="breakdown">
+      <tr><td>รายได้รวมทั้งปี</td><td class="r" id="t-income">—</td></tr>
+      <tr><td>หักค่าใช้จ่าย 50% (สูงสุด 100,000 ฿)</td><td class="r" id="t-expense">—</td></tr>
+      <tr><td>หักค่าลดหย่อนรวม</td><td class="r" id="t-deduct">—</td></tr>
+      <tr><td><b>เงินได้สุทธิ</b></td><td class="r" id="t-net"><b>—</b></td></tr>
+    </table>
+
+    <div style="margin-top:1rem;">
+      <div class="bar-label-row" style="margin-bottom:6px;">การคำนวณตามขั้นบันได</div>
+      <div id="tax-brackets"></div>
+    </div>
+
+    <div class="total-card" style="border-left-color:#E8833A;margin-top:1rem;">
+      <div>
+        <div class="lbl">ภาษีที่ต้องจ่ายทั้งปี</div>
+        <div style="font-size:11px;color:#aaa;" id="t-effective-label">อัตราภาษีที่แท้จริง —</div>
+      </div>
+      <div class="num" style="color:#C05C1A;" id="t-tax">—</div>
+    </div>
+
+    <div class="total-card" style="margin-top:0.5rem;">
+      <div class="lbl">รายได้หลังหักภาษี/ปี</div>
+      <div class="num" id="t-net-after">—</div>
+    </div>
+
+    <div class="rule">
+      📋 อ้างอิง ประมวลรัษฎากร (อัตราปัจจุบัน)<br>
+      · 0 – 150,000 ฿ = ยกเว้น · 150,001 – 300,000 ฿ = 5%<br>
+      · 300,001 – 500,000 ฿ = 10% · 500,001 – 750,000 ฿ = 15%<br>
+      · 750,001 – 1,000,000 ฿ = 20% · 1,000,001 – 2,000,000 ฿ = 25%<br>
+      · 2,000,001 – 5,000,000 ฿ = 30% · 5,000,001+ ฿ = 35%<br>
+      · เป็นการประเมินเบื้องต้น ควรปรึกษาผู้เชี่ยวชาญด้านภาษี
     </div>
   </div>
 </div>
@@ -422,6 +493,76 @@
     document.getElementById('b-wd').textContent     = fmt(otWd);
     document.getElementById('b-rd').textContent     = fmt(payRd);
     document.getElementById('c-total').textContent  = fmt(total);
+
+    // เรียกคำนวณภาษีทุกครั้งที่ calc ทำงาน
+    window._monthlyTotal = total;
+    calcTax();
+  }
+
+  // อัตราภาษีก้าวหน้าไทย
+  const TAX_BRACKETS = [
+    { min: 0,        max: 150000,   rate: 0   },
+    { min: 150000,   max: 300000,   rate: 0.05 },
+    { min: 300000,   max: 500000,   rate: 0.10 },
+    { min: 500000,   max: 750000,   rate: 0.15 },
+    { min: 750000,   max: 1000000,  rate: 0.20 },
+    { min: 1000000,  max: 2000000,  rate: 0.25 },
+    { min: 2000000,  max: 5000000,  rate: 0.30 },
+    { min: 5000000,  max: Infinity, rate: 0.35 },
+  ];
+
+  function calcTax() {
+    const monthly  = window._monthlyTotal || 0;
+    const annual   = monthly * 12;
+    const expense  = Math.min(annual * 0.5, 100000);
+    const personal = parseFloat(document.getElementById('deduct-personal').value) || 0;
+    const sso      = parseFloat(document.getElementById('deduct-sso').value) || 0;
+    const other    = parseFloat(document.getElementById('deduct-other').value) || 0;
+    const totalDeduct = personal + sso + other;
+    const netIncome   = Math.max(0, annual - expense - totalDeduct);
+
+    // คำนวณภาษีก้าวหน้า
+    let tax = 0;
+    let bracketsHtml = '';
+    for (const b of TAX_BRACKETS) {
+      if (netIncome <= b.min) break;
+      const taxable = Math.min(netIncome, b.max) - b.min;
+      const bracketTax = taxable * b.rate;
+      tax += bracketTax;
+      const maxLabel = b.max === Infinity ? 'ขึ้นไป' : (b.max/1000).toLocaleString('th-TH') + ',000';
+      const minLabel = (b.min/1000).toLocaleString('th-TH') + ',000';
+      const pctFill  = Math.min(taxable / (b.max === Infinity ? taxable || 1 : b.max - b.min) * 100, 100);
+      if (b.rate === 0) {
+        bracketsHtml += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
+          <span style="color:#aaa;flex:0 0 auto;width:100px;">${minLabel} – ${maxLabel}</span>
+          <span style="color:#1D9E75;flex:0 0 auto;width:32px;">ยกเว้น</span>
+          <div style="flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden;">
+            <div style="width:${pctFill.toFixed(1)}%;height:100%;background:#1D9E75;border-radius:3px;"></div>
+          </div>
+          <span style="color:#aaa;flex:0 0 auto;">0 ฿</span>
+        </div>`;
+      } else {
+        bracketsHtml += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
+          <span style="color:#aaa;flex:0 0 auto;width:100px;">${minLabel} – ${maxLabel}</span>
+          <span style="color:#888;flex:0 0 auto;width:32px;">${(b.rate*100).toFixed(0)}%</span>
+          <div style="flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden;">
+            <div style="width:${pctFill.toFixed(1)}%;height:100%;background:#E8833A;border-radius:3px;"></div>
+          </div>
+          <span style="color:#C05C1A;flex:0 0 auto;">${Math.round(bracketTax).toLocaleString('th-TH')} ฿</span>
+        </div>`;
+      }
+    }
+
+    const effective = annual > 0 ? (tax / annual * 100).toFixed(2) : '0.00';
+
+    document.getElementById('t-income').textContent    = fmt(annual);
+    document.getElementById('t-expense').textContent   = fmt(expense);
+    document.getElementById('t-deduct').textContent    = fmt(totalDeduct);
+    document.getElementById('t-net').innerHTML         = '<b>' + fmt(netIncome) + '</b>';
+    document.getElementById('tax-brackets').innerHTML  = bracketsHtml || '<span style="font-size:12px;color:#aaa;">ไม่มีเงินได้สุทธิที่ต้องเสียภาษี</span>';
+    document.getElementById('t-tax').textContent       = fmt(tax);
+    document.getElementById('t-effective-label').textContent = 'อัตราภาษีที่แท้จริง ' + effective + '%';
+    document.getElementById('t-net-after').textContent = fmt(annual - tax);
   }
 
   ['wd','wd-ot','rd','rd-ot'].forEach(id => {
@@ -429,6 +570,7 @@
   });
 
   setTabStyle('daily');
+  window._monthlyTotal = 0;
   calc();
 </script>
 </body>
