@@ -277,8 +277,11 @@
   <!-- วันหยุด -->
   <div class="section">
     <div class="section-title"><span class="badge badge-restday">OT × 3</span> วันหยุด</div>
+    <div id="rd-note-daily" class="note-box" style="background:#EEF9F5;border-color:#C0E8DA;">
+      📌 <b>รายวัน:</b> ค่าแรงเต็มวัน <b>2×</b> + OT ทุกชม.ที่ทำ <b>3×</b>
+    </div>
     <div id="rd-note" class="note-box" style="display:none;">
-      โหมดรายเดือน: ค่าแรง 1× อยู่ในเงินเดือนแล้ว → จ่ายเพิ่มแค่ค่าแรง 1× + OT 3×
+      📌 <b>รายเดือน:</b> ค่าแรงเต็มวัน <b>1×</b> (อีก 1× อยู่ในเงินเดือน) + OT ทุกชม.ที่ทำ <b>3×</b>
     </div>
     <div class="row">
       <label>จำนวนวันที่ทำ/เดือน</label>
@@ -287,7 +290,7 @@
     </div>
     <div class="row">
       <label>ชั่วโมง OT ต่อวัน</label>
-      <input type="range" id="rd-ot" min="0" max="8" step="0.5" value="5">
+      <input type="range" id="rd-ot" min="0" max="6" step="0.5" value="5">
       <span class="val" id="rd-ot-out">5 ชม.</span>
     </div>
   </div>
@@ -322,7 +325,8 @@
       <tr id="row-salary" style="display:none;"><td>เงินเดือน</td><td class="r" id="b-salary">—</td></tr>
       <tr id="row-base"><td>ค่าแรงปกติ</td><td class="r" id="b-base">—</td></tr>
       <tr><td>OT วันธรรมดา (× 1.5)</td><td class="r" id="b-wd">—</td></tr>
-      <tr><td id="rd-label">ค่าแรง + OT วันหยุด (× 3)</td><td class="r" id="b-rd">—</td></tr>
+      <tr><td id="rd-label">ค่าแรงวันหยุด (2×)</td><td class="r" id="b-rd-wage">—</td></tr>
+      <tr><td id="rd-ot-label">OT วันหยุด (3×)</td><td class="r" id="b-rd-ot">—</td></tr>
     </table>
 
     <div class="total-card">
@@ -333,7 +337,7 @@
     <div class="rule" id="rule-text">
       📋 อ้างอิง พรบ.คุ้มครองแรงงาน 2541<br>
       · <b>วันธรรมดา OT</b> ม.61 = 1.5× อัตรารายชั่วโมง<br>
-      · <b>วันหยุด</b> ม.62 = ค่าแรง 2× + OT 3× ต่อชั่วโมง<br>
+      · <b>วันหยุด</b> ม.62 = ค่าแรงเต็มวัน 2× + OT 3× ทุกชั่วโมงที่ทำ<br>
       · อัตรารายชั่วโมง = ค่าแรงรายวัน ÷ 8
     </div>
   </div>
@@ -417,19 +421,22 @@
     document.getElementById('input-daily').style.display   = t === 'daily'   ? '' : 'none';
     document.getElementById('input-monthly').style.display = t === 'monthly' ? '' : 'none';
     document.getElementById('rd-note').style.display       = t === 'monthly' ? '' : 'none';
+    document.getElementById('rd-note-daily').style.display  = t === 'daily'   ? '' : 'none';
     document.getElementById('row-salary').style.display    = t === 'monthly' ? '' : 'none';
     document.getElementById('row-base').style.display      = t === 'daily'   ? '' : 'none';
     document.getElementById('s-ratio-sub').textContent     = t === 'monthly' ? 'เท่าของเงินเดือน' : 'เท่าของค่าแรงปกติ';
 
     if (t === 'monthly') {
-      document.getElementById('rd-label').textContent = 'ค่าแรง + OT วันหยุด (1× + OT 3×)';
+      document.getElementById('rd-label').textContent    = 'ค่าแรงวันหยุด (1× เพิ่มจากเงินเดือน)';
+      document.getElementById('rd-ot-label').textContent = 'OT วันหยุด (3×)';
       document.getElementById('rule-text').innerHTML =
         '📋 อ้างอิง พรบ.คุ้มครองแรงงาน 2541<br>' +
         '· <b>วันธรรมดา OT</b> ม.61 = 1.5× อัตรารายชั่วโมง<br>' +
-        '· <b>วันหยุด (รายเดือน)</b> ม.62 = ค่าแรง 1× (เพิ่มจากเงินเดือน) + OT 3× ต่อชั่วโมง<br>' +
+        '· <b>วันหยุด (รายเดือน)</b> ม.62 = ค่าแรงเต็มวัน 1× (อีก 1× อยู่ในเงินเดือน) + OT 3× ทุกชม.ที่ทำ<br>' +
         '· อัตรารายชั่วโมง = (เงินเดือน ÷ วันทำงาน) ÷ 8';
     } else {
-      document.getElementById('rd-label').textContent = 'ค่าแรง + OT วันหยุด (× 3)';
+      document.getElementById('rd-label').textContent    = 'ค่าแรงวันหยุด (2×)';
+      document.getElementById('rd-ot-label').textContent = 'OT วันหยุด (3×)';
       document.getElementById('rule-text').innerHTML =
         '📋 อ้างอิง พรบ.คุ้มครองแรงงาน 2541<br>' +
         '· <b>วันธรรมดา OT</b> ม.61 = 1.5× อัตรารายชั่วโมง<br>' +
@@ -467,16 +474,20 @@
     const otWd       = hourly * 1.5 * wdOt * wd;
     const totalOtHrs = (wdOt * wd) + (rdOt * rd);
 
-    let basePay, payRd, total, baseForRatio;
+    let basePay, payRd, rdWage, rdOtPay, total, baseForRatio;
     if (mode === 'daily') {
-      basePay      = daily * wd;
-      payRd        = (daily * 2 + hourly * 3 * rdOt) * rd;
-      total        = basePay + otWd + payRd;
+      basePay  = daily * wd;
+      rdWage   = daily * 2 * rd;
+      rdOtPay  = hourly * 3 * rdOt * rd;
+      payRd    = rdWage + rdOtPay;
+      total    = basePay + otWd + payRd;
       baseForRatio = basePay;
       document.getElementById('b-base').textContent = fmt(basePay);
     } else {
-      payRd        = (daily * 1 + hourly * 3 * rdOt) * rd;
-      total        = salaryBase + otWd + payRd;
+      rdWage   = daily * 1 * rd;
+      rdOtPay  = hourly * 3 * rdOt * rd;
+      payRd    = rdWage + rdOtPay;
+      total    = salaryBase + otWd + payRd;
       baseForRatio = salaryBase;
       document.getElementById('b-salary').textContent = fmt(salaryBase);
     }
@@ -490,9 +501,10 @@
     document.getElementById('s-ratio').textContent  = ratio.toFixed(2) + '×';
     document.getElementById('bar').style.width      = Math.min(pct, 100) + '%';
     document.getElementById('bar-label').textContent = pct + '% ของรายได้รวม';
-    document.getElementById('b-wd').textContent     = fmt(otWd);
-    document.getElementById('b-rd').textContent     = fmt(payRd);
-    document.getElementById('c-total').textContent  = fmt(total);
+    document.getElementById('b-wd').textContent      = fmt(otWd);
+    document.getElementById('b-rd-wage').textContent  = fmt(rdWage);
+    document.getElementById('b-rd-ot').textContent    = fmt(rdOtPay);
+    document.getElementById('c-total').textContent    = fmt(total);
 
     // เรียกคำนวณภาษีทุกครั้งที่ calc ทำงาน
     window._monthlyTotal = total;
